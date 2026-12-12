@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OUTSIDE</title>
+<meta name="claude:search" content="OUTSIDE is a hangout-planning website for students in Cairo. Describe where you are, what you want to do and the vibe, and an assistant suggests three places with one top pick. Build a shortlist, share it to a group chat with friends, vote on a place, and send a booking request. Colourful, friendly group-planning app with a map-pin logo.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky nav, dark hero, then four working sections (assistant, group, booking, proof) on a soft cream page. Brand: coral pin, teal, amber, lilac on deep navy. */
+:root{--bg:#FBF7F1;--ink:#1E2142;--card:#FFFFFF;--muted:#5A5F7A;--line:#E6E1EE;--soft:#F1EEF8;--hero:#1E2142;--coral:#F26B5E;--teal:#1F9E8F;--amber:#E9A52F;--lilac:#7466E0;--onhero:#FFFFFF;--hero2:#CFD3F0;--bubble:#EEF0FA;--font:'Poppins',system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15173A;--ink:#F2F3FB;--card:#222658;--muted:#AEB3D8;--line:#363B80;--soft:#2A2E66;--hero:#0F1030;--bubble:#2E3270;--teal:#35C2B1;--amber:#F6B84B;--lilac:#9B90F5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15173A;--ink:#F2F3FB;--card:#222658;--muted:#AEB3D8;--line:#363B80;--soft:#2A2E66;--hero:#0F1030;--bubble:#2E3270;--teal:#35C2B1;--amber:#F6B84B;--lilac:#9B90F5;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hero);z-index:50}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--hero);color:var(--onhero)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;gap:12px}
+.logo{display:flex;align-items:center;font-weight:700;font-size:21px;letter-spacing:.02em;color:#fff;text-decoration:none}
+.logo svg{height:28px;margin-right:2px}
+.links{display:flex;gap:4px;overflow-x:auto;min-width:0}
+.links a{color:var(--hero2);text-decoration:none;font-size:13.5px;padding:8px 10px;border-radius:999px;white-space:nowrap}
+.links a:hover{color:#fff;background:rgba(255,255,255,.1)}
+.hero{background:var(--hero);color:var(--onhero);padding-block:48px 56px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-140px;top:-120px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(242,107,94,.30),transparent 65%);pointer-events:none}
+.hero h1{font-size:clamp(34px,6vw,60px);font-weight:700;max-width:620px}
+.hero h1 span{color:#F6B84B}
+.hero p{max-width:520px;color:var(--hero2);font-size:17px;margin:16px 0 26px}
+.hero .steps{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.hero .steps b{font-weight:600;font-size:13.5px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;cursor:pointer;font:600 14.5px var(--font);padding:11px 20px;border-radius:999px;background:var(--coral);color:#fff;text-decoration:none;transition:transform .15s,opacity .15s;min-height:42px}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.teal{background:var(--teal);color:#fff}.btn.lilac{background:var(--lilac);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.sm{padding:7px 14px;font-size:13px;min-height:34px}
+section{padding-block:48px}
+section.alt{background:var(--soft)}
+.sec-h{margin-bottom:22px;max-width:680px}
+.sec-h h2{font-size:clamp(25px,4vw,34px)}
+.sec-h p{color:var(--muted);margin-top:6px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.tag.live{background:rgba(31,158,143,.15);color:var(--teal)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+label.l,.lab{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin:14px 0 6px}
+input,select,textarea{width:100%;font:500 15px var(--font);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical;min-height:70px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:460px){.two{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 13.5px var(--font);padding:7px 14px;border-radius:999px;cursor:pointer;min-height:36px}
+.chip[aria-pressed="true"]{background:var(--coral);border-color:var(--coral);color:#fff}
+.log{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.bub{max-width:100%;padding:12px 14px;border-radius:18px;background:var(--bubble);overflow-wrap:anywhere}
+.bub.me{align-self:flex-end;background:var(--coral);color:#fff;max-width:88%}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:12px}
+.pcard{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.pcard.top{border-color:var(--amber);box-shadow:0 6px 22px rgba(233,165,47,.28)}
+.pcard.sel{border-color:var(--teal)}
+.pcard h3{font-size:17px;overflow-wrap:anywhere}
+.pcard .why{font-size:13.5px;color:var(--muted);flex:1;overflow-wrap:anywhere}
+.badge{align-self:flex-start;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.pcard.top .badge{background:var(--amber);color:#1E2142}
+.meta{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.score{height:6px;background:var(--soft);border-radius:6px;overflow:hidden}.score i{display:block;height:100%;background:var(--teal)}
+.chat{display:flex;flex-direction:column;gap:8px;height:300px;overflow-y:auto;padding:12px;background:var(--bg);border-radius:16px;border:1px solid var(--line)}
+.msg{display:flex;gap:8px;align-items:flex-end}
+.msg.mine{flex-direction:row-reverse}
+.av{width:28px;height:28px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px}
+.mb{padding:8px 12px;border-radius:16px;background:var(--bubble);max-width:78%;overflow-wrap:anywhere;font-size:14px}
+.mine .mb{background:var(--teal);color:#fff}
+.mb small{display:block;font-size:11px;opacity:.75;margin-bottom:1px}
+.sysmsg{align-self:center;font-size:12.5px;color:var(--muted);background:var(--soft);padding:5px 12px;border-radius:999px;text-align:center;overflow-wrap:anywhere}
+.people{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.vote{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px;background:var(--bg)}
+.vote.win{border-color:var(--teal)}
+.vote h4{margin:0;font-size:15px;overflow-wrap:anywhere}
+.bar{grid-column:1/-1;height:10px;background:var(--soft);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--lilac);transition:width .4s}.vote.win .bar i{background:var(--teal)}
+.who{grid-column:1/-1;font-size:12.5px;color:var(--muted);min-height:18px}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.item{display:flex;gap:10px;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg)}
+.item div{min-width:0;overflow-wrap:anywhere}
+.item small{color:var(--muted);display:block}
+.empty{color:var(--muted);font-size:14px;padding:10px 0}
+.ok{text-align:center;padding:10px 0}
+.tick{width:64px;height:64px;border-radius:50%;background:var(--teal);margin:0 auto 10px;display:flex;align-items:center;justify-content:center}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.stat b{font-size:40px;display:block;line-height:1}.stat span{color:var(--muted);font-size:14px}
+footer{background:var(--hero);color:var(--hero2);padding-block:30px;font-size:13.5px}footer b{color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.dots::after{content:"";animation:d 1s steps(4) infinite}@keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.ov{position:fixed;inset:0;background:rgba(15,16,48,.6);z-index:70;display:flex;align-items:flex-end;justify-content:center;padding-top:env(safe-area-inset-top,0px)}
+.ov[hidden]{display:none}
+.sheet{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:90vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:20px max(16px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+@media (min-width:640px){.ov{align-items:center}.sheet{border-radius:24px;padding:24px}}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.dbox{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.dbox small{display:block;color:var(--muted);font-size:12px}.dbox b{font-size:15px}
+.mlist{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.mrow{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px}.mrow:last-child{border-bottom:0}.mrow span{min-width:0;overflow-wrap:anywhere}.mrow b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.art{border-radius:12px;overflow:hidden;height:96px}.art.tall{height:140px;margin-top:14px}.art svg{display:block;width:100%;height:100%}
+</style>
+<style>[hidden]{display:none!important}html{color-scheme:light}body{margin:0}img{max-width:100%}</style></head><body>
+
+
+<nav><div class="wrap">
+<a class="logo" href="#top" aria-label="OUTSIDE home"><svg viewBox="0 0 34 44" aria-hidden="true"><path d="M17 43C17 43 3 27 3 16a14 14 0 0 1 28 0c0 11-14 27-14 27Z" fill="#F26B5E"/><circle cx="17" cy="16" r="7" fill="#1E2142"/><circle cx="17" cy="16" r="3.2" fill="#F6B84B"/></svg>UTSIDE</a>
+<div class="links"><a href="#foryou">For you</a><a href="#assistant">Find</a><a href="#group">Group</a><a href="#book">Book</a><a href="#why">Why</a><a href="#about">About</a></div>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+<h1>Stop planning.<br><span>Start going.</span></h1>
+<p>Tell OUTSIDE where you are and what you feel like doing. Get three picks, share them with your friends, vote, and send a booking request.</p>
+<a class="btn" href="#assistant">Find a place</a>
+<div class="steps"><b>Discover</b><b>Decide</b><b>Go</b></div>
+</div></header>
+
+<section id="foryou" class="alt"><div class="wrap">
+<div class="sec-h"><h2 id="fyTitle">Picked for you</h2><p>No typing needed. OUTSIDE suggests places based on your usual vibes, what you saved or booked before, and the time of day. <span class="tag" id="fyTag">Based on a sample list</span></p></div>
+<div class="panel" style="margin-bottom:16px"><div class="lab" style="margin-top:0">Your usual vibes</div><div class="chips" id="fyVibes"></div>
+<div class="row" style="margin-top:12px"><input id="fyWhere" list="areaList" type="text" maxlength="60" placeholder="Your usual area, e.g. Maadi" aria-label="Your usual area" style="max-width:260px"><button class="btn sm ghost" type="button" id="fyShuffle">Shuffle</button><button class="btn sm lilac" type="button" id="fyAI">Get fresh AI picks</button></div></div>
+<datalist id="areaList"><option>Nasr City</option><option>Maadi</option><option>Zamalek</option><option>New Cairo</option><option>Heliopolis</option><option>Downtown</option><option>6th of October</option><option>Sheikh Zayed</option><option>Mohandessin</option></datalist>
+<div class="cards" id="fyCards"></div><p class="note" id="fyNote"></p>
+</div></section>
+
+<section id="assistant"><div class="wrap">
+<div class="sec-h"><h2>Tell OUTSIDE what you want</h2><p>Say where you are, what you want to do and the vibe. You get the three best matches, with the top pick highlighted. <span class="tag" id="aiTag">Checking assistant</span></p></div>
+<div class="grid2">
+<form class="panel" id="askForm" autocomplete="off">
+<label class="l" for="what">What do you want to do?</label>
+<textarea id="what" placeholder="Study with friends, play arcade games, cheap food, a calm place to talk…"></textarea>
+<label class="l" for="where">Where?</label>
+<input id="where" list="areaList" type="text" placeholder="Maadi, Zamalek, New Cairo, or any area" maxlength="60">
+<p class="note">Type your area. This page can't read your GPS, so the assistant uses the area you write.</p>
+<div class="lab">Vibe</div>
+<div class="chips" id="vibes"></div>
+<div class="two">
+<div><label class="l" for="bud">Budget per person</label><select id="bud"><option value="">Any</option><option>Free</option><option>Under 200</option><option>200–400</option><option>400–600</option><option>600+</option></select></div>
+<div><label class="l" for="size">Group size</label><select id="size"><option>2</option><option>3</option><option selected>4</option><option>5–6</option><option>7+</option></select></div>
+</div>
+<div class="row" style="margin-top:16px"><button class="btn" type="submit" id="goBtn">Find my top 3</button><button class="btn ghost" type="button" id="stopBtn" hidden>Stop</button></div>
+</form>
+<div class="panel" style="min-width:0">
+<h3 style="font-size:18px">Your results</h3>
+<div class="log" id="log"><div class="empty" id="logEmpty">Your three picks appear here. Pick one, add it to the shortlist, or book it.</div></div>
+<form class="row" id="refineForm" style="margin-top:16px;flex-wrap:nowrap" hidden><input id="refine" type="text" placeholder="Refine: cheaper, quieter, closer to Maadi…" aria-label="Refine your search" maxlength="120"><button class="btn sm" type="submit" id="refBtn">Refine</button></form>
+</div>
+</div>
+</div></section>
+
+<section id="group" class="alt"><div class="wrap">
+<div class="sec-h"><h2>Plan it with your friends</h2><p>Make a group, send the code, chat, share your shortlist and vote on one place.</p></div>
+<div class="grid2">
+<div class="panel" style="min-width:0">
+<div class="row" style="justify-content:space-between"><h3 style="font-size:18px">Shortlist</h3><span class="tag" id="slCount">0 places</span></div>
+<div class="list" id="slList"><div class="empty">Nothing here yet. Add places from your results.</div></div>
+<div class="row" style="margin-top:14px"><button class="btn sm teal" id="shareSl" disabled>Share to group</button><button class="btn sm ghost" id="copySl" disabled>Copy list</button></div>
+<p class="note">Sharing sends your places to the group chat so everyone can vote.</p>
+<div id="voteBox" hidden><h3 style="font-size:16px;margin-top:22px">Group vote</h3><div id="voteList"></div><div class="row" style="margin-top:12px"><button class="btn sm" id="bookWin" disabled>Book the winner</button></div></div>
+</div>
+<div class="panel" style="min-width:0">
+<div id="gOut">
+<h3 style="font-size:18px">Group chat</h3>
+<label class="l" for="myName">Your name</label><input id="myName" type="text" maxlength="14" placeholder="e.g. Sara">
+<div class="row" style="margin-top:14px"><button class="btn" id="mkGroup">Create a group</button></div>
+<label class="l" for="joinCode">Or join with a code</label>
+<div class="row" style="flex-wrap:nowrap"><input id="joinCode" type="text" maxlength="6" placeholder="ABC123" style="text-transform:uppercase"><button class="btn teal" id="joinBtn">Join</button></div>
+<p class="note" id="gNote"></p>
+</div>
+<div id="gIn" hidden>
+<div class="row" style="justify-content:space-between"><h3 style="font-size:18px;overflow-wrap:anywhere;min-width:0" id="gName"></h3><div class="row"><span class="tag" id="gMode"></span><button class="btn sm ghost" id="leave">Leave</button></div></div>
+<div class="panel" style="margin:12px 0;text-align:center;border:2px dashed var(--coral)"><div class="lab" style="margin:0">Your group code. Send it to your friends</div><div id="gCode" style="font:700 clamp(32px,9vw,46px) ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em;margin:6px 0;color:var(--coral);user-select:all"></div><div class="row" style="justify-content:center"><button class="btn sm" id="copyCode" type="button">Copy code</button><button class="btn sm teal" id="invite" type="button">Copy invite message</button></div><p class="note" id="codeNote" style="margin-top:8px"></p></div>
+<div class="people" id="people" style="margin:12px 0"></div>
+<div class="chat" id="chat" aria-live="polite"></div>
+<form class="row" id="msgForm" style="margin-top:10px;flex-wrap:nowrap"><input id="msgIn" type="text" maxlength="300" placeholder="Say something to the group" aria-label="Message"><button class="btn sm" type="submit">Send</button></form>
+</div>
+</div>
+</div>
+</div></section>
+
+<section id="book"><div class="wrap">
+<div class="sec-h"><h2>Book it</h2><p>Pick a place, set a time and send a booking request. Some places need a reservation, others you can just walk into.</p></div>
+<div class="grid2">
+<form class="panel" id="bkForm" autocomplete="off" style="min-width:0">
+<label class="l" for="bkPlace">Place</label><select id="bkPlace"></select>
+<div id="bkNeed" class="note"></div>
+<div class="two"><div><label class="l" for="bkDate">Date</label><input id="bkDate" type="date" required></div><div><label class="l" for="bkTime">Time</label><input id="bkTime" type="time" value="19:00" required></div></div>
+<div class="two"><div><label class="l" for="bkParty">People</label><input id="bkParty" type="number" min="1" max="30" value="4" required></div><div><label class="l" for="bkName">Name for the booking</label><input id="bkName" type="text" maxlength="30" required></div></div>
+<label class="l" for="bkNotes">Notes</label><textarea id="bkNotes" maxlength="200" placeholder="Outdoor table, birthday, allergies…"></textarea>
+<div class="row" style="margin-top:16px"><button class="btn" type="submit">Send booking request</button></div>
+<p class="note">OUTSIDE is a prototype and does not contact venues yet. Your request is saved here and can be shared to the group. Confirm hours, price and availability with the venue on Google Maps.</p>
+</form>
+<div class="panel" style="min-width:0"><h3 style="font-size:18px">Your booking requests</h3><div id="bkList" class="list"><div class="empty">No requests yet.</div></div></div>
+</div>
+</div></section>
+
+<section id="why" class="alt"><div class="wrap">
+<div class="sec-h"><h2>Why OUTSIDE?</h2><p>From our anonymous student survey of 87 respondents. This is a small class sample and does not represent all Cairo students.</p></div>
+<div class="stats">
+<div class="stat"><b style="color:var(--coral)">55%</b><span>can't agree on where to go</span></div>
+<div class="stat"><b style="color:var(--amber)">61%</b><span>say group voting would make planning easier</span></div>
+<div class="stat"><b style="color:var(--teal)">86%</b><span>find budget, area and activity filters very or extremely useful</span></div>
+<div class="stat"><b style="color:var(--lilac)">72%</b><span>would definitely try OUTSIDE</span></div>
+</div></div></section>
+
+<section id="about"><div class="wrap"><div class="sec-h"><h2>About the project</h2><p>OUTSIDE is a SOC204 student project by Remas Khaled, Dana Ramadan and Wafaa Ahmed. Suggestions are generated by an AI assistant and can be wrong or out of date, so check each place on Google Maps before you go.</p></div></div></section>
+<footer><div class="wrap"><b>OUTSIDE</b> · Stop planning. Start going.<br>University course prototype. Booking requests are not sent to venues.</div></footer>
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ovT"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k==='style')e.style.cssText=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c&&c.nodeType?c:document.createTextNode(String(c)))}return e}
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2400)}
+async function copy(s,ok){try{await navigator.clipboard.writeText(s);toast(ok||'Copied')}catch(e){const t=h('textarea',{style:'position:fixed;opacity:0'});t.value=s;document.body.append(t);t.select();try{document.execCommand('copy');toast(ok||'Copied')}catch(x){toast('Copy it by hand: '+s)}t.remove()}}
+const COLORS=['#1F9E8F','#E9A52F','#7466E0','#F26B5E','#4C7BE0','#D0679B'];
+const colorFor=s=>COLORS[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
+const keyOf=(n,a)=>{const k=(n+'-'+a).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);return k||('p'+[...n].reduce((x,c)=>x+c.charCodeAt(0),0))};
+const mapsUrl=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.name+' '+(p.area||'')+' Cairo');
+const priceTxt=b=>!b?'Check price':/^\d|^Under|^Free|^600/.test(b)?(b==='Free'?'Free':b.includes('EGP')?b:b+' EGP'):b;
+
+/* ---------- fallback venues (sample listings, used when the AI assistant is unavailable) ---------- */
+const VEN=[
+{n:'Garden Games Hub',a:'Maadi',t:'Games',b:'200–400',tags:'arcade board games console friends fun group',res:false,d:'Board games, a console corner and snacks for groups.'},
+{n:'Sunset Rooftop Café',a:'Zamalek',t:'Chill',b:'400–600',tags:'rooftop view talk calm quiet sunset coffee',res:true,d:'Open-air seating with a city view. Good for talking.'},
+{n:'Nile Walk Picnic Spot',a:'Downtown',t:'Outdoors',b:'Free',tags:'picnic nature walk free water cheap',res:false,d:'Bring snacks, sit by the water and walk.'},
+{n:'Koshary & Cards Corner',a:'Downtown',t:'Food',b:'Under 200',tags:'cheap food koshary cards casual budget',res:false,d:'Cheap, filling and relaxed. Cards are welcome.'},
+{n:'Retro Arcade Room',a:'Heliopolis',t:'Games',b:'200–400',tags:'arcade games retro snacks play',res:false,d:'Classic arcade machines and a small snack bar.'},
+{n:'Greenhouse Study Café',a:'New Cairo',t:'Chill',b:'200–400',tags:'study quiet wifi plants calm laptop work',res:false,d:'Plants, soft music and big shared tables for studying.'},
+{n:'Street Food Crawl',a:'Nasr City',t:'Food',b:'Under 200',tags:'street food cheap crawl budget',res:false,d:'Three stops, one budget. Try something new.'},
+{n:'Art Walk Night',a:'Zamalek',t:'Culture',b:'Free',tags:'art gallery culture walk free creative',res:false,d:'Gallery hopping and street art for curious groups.'},
+{n:'Bowling & Burgers',a:'New Cairo',t:'Games',b:'400–600',tags:'bowling burgers games group birthday',res:true,d:'Two lanes, one table and a group-friendly menu.'},
+{n:'Felucca Evening Ride',a:'Zamalek',t:'Outdoors',b:'200–400',tags:'nile boat calm evening romantic view',res:true,d:'A calm ride on the Nile when the lights come on.'},
+{n:'Escape Room Challenge',a:'Heliopolis',t:'Games',b:'600+',tags:'escape room puzzle team group',res:true,d:'Team puzzles for groups of four to six.'},
+{n:'Park Picnic Lawn',a:'Maadi',t:'Outdoors',b:'Free',tags:'park picnic grass outdoor free games',res:false,d:'Open grass, shade and room for a game of tag.'},
+{n:'Nasr City Gaming Lounge',a:'Nasr City',t:'Games',b:'200–400',tags:'console fifa games lounge friends play snacks',res:false,d:'Consoles, FIFA nights and a snack counter for groups.'},
+{n:'City Stars Food Court Hangout',a:'Nasr City',t:'Food',b:'200–400',tags:'food court mall casual friends burgers',res:false,d:'A mall hangout with plenty of food choices for mixed budgets.'},
+{n:'Al Nasr Park Walk',a:'Nasr City',t:'Outdoors',b:'Free',tags:'park walk free picnic outdoor cheap',res:false,d:'Open walkways and benches near the Nasr City streets, free to sit.'},
+{n:'Nasr City Study Corner',a:'Nasr City',t:'Chill',b:'Under 200',tags:'study quiet wifi cheap laptop work calm',res:false,d:'Cheap drinks, steady Wi-Fi and quiet tables for studying.'},
+{n:'Maadi Garden Café',a:'Maadi',t:'Chill',b:'200–400',tags:'garden calm quiet coffee talk',res:false,d:'A leafy garden café on a quiet street.'},
+{n:'Corniche Bike Ride',a:'Maadi',t:'Outdoors',b:'Under 200',tags:'bike ride nile outdoor cheap active',res:false,d:'Rent bikes and ride along the water.'},
+{n:'New Cairo Karting Track',a:'New Cairo',t:'Games',b:'400–600',tags:'karting racing games group birthday active',res:true,d:'Go-karts for groups, with a cafe on site.'},
+{n:'Heliopolis Dessert Night',a:'Heliopolis',t:'Food',b:'Under 200',tags:'dessert sweets food cheap friends casual',res:false,d:'Waffles, basbousa and ice cream in a walkable street.'},
+{n:'October Board Games Café',a:'6th of October',t:'Games',b:'200–400',tags:'board games cards cafe friends play',res:false,d:'Hundreds of board games, snacks and a staff member who explains the rules.'},
+{n:'October Park Hangout',a:'6th of October',t:'Outdoors',b:'Free',tags:'park picnic grass free outdoor games',res:false,d:'Wide lawns and shade, easy for big groups.'},
+{n:'Zayed Study Space',a:'Sheikh Zayed',t:'Chill',b:'200–400',tags:'study quiet wifi laptop work calm',res:false,d:'Shared tables, outlets and a quiet room.'},
+{n:'Zayed Burger Night',a:'Sheikh Zayed',t:'Food',b:'400–600',tags:'burgers food friends birthday group',res:true,d:'Burgers and shakes in a big group booth.'},
+{n:'Mohandessin Koshary Run',a:'Mohandessin',t:'Food',b:'Under 200',tags:'koshary cheap food budget casual',res:false,d:'Cheap and filling, open late.'},
+{n:'Maadi Shawarma Corner',a:'Maadi',t:'Food',b:'Under 200',tags:'shawarma food cheap casual budget friends',res:false,d:'Quick, cheap and filling, with seats outside.'},
+{n:'Mohandessin Quiet Café',a:'Mohandessin',t:'Chill',b:'200–400',tags:'quiet calm coffee study talk',res:false,d:'Soft music, small tables and a calm room.'}];
+const VIBE_RULES={Study:{t:['Chill'],k:['study','wifi','laptop','work','quiet']},Arcade:{t:[],k:['arcade']},Food:{t:['Food'],k:['food','burgers','koshary']},Chill:{t:['Chill'],k:['calm','coffee']},Outdoors:{t:['Outdoors'],k:['park','picnic','nile']},Games:{t:['Games'],k:['games','bowling','escape']},Quiet:{t:[],k:['quiet','calm']},'Budget-friendly':{p:['Free','Under 200'],k:[]},Celebration:{t:[],k:['birthday','group','escape','bowling']}};
+function vibeHit(v,vb){const r=VIBE_RULES[vb];if(!r)return false;const hay=(v.n+' '+v.t+' '+v.tags+' '+v.d).toLowerCase();return !!((r.t&&r.t.includes(v.t))||(r.p&&r.p.includes(v.b))||(r.k&&r.k.some(k=>hay.includes(k))))}
+const AREA_ALIAS={'nasr city':['nasr city','madinet nasr','nasr'],'new cairo':['new cairo','tagamoa','5th settlement','fifth settlement','rehab','madinaty'],'6th of october':['6th of october','october','6 october','6th october'],'sheikh zayed':['sheikh zayed','zayed'],'heliopolis':['heliopolis','masr el gedida','korba'],'maadi':['maadi'],'zamalek':['zamalek'],'downtown':['downtown','wust el balad','tahrir'],'mohandessin':['mohandessin','mohandseen','dokki','agouza']};
+function areaKey(x){x=String(x||'').toLowerCase().trim();if(!x)return '';for(const k in AREA_ALIAS)if(AREA_ALIAS[k].some(a=>x.includes(a)||(x.length>3&&a.includes(x))))return k;return x}
+function areaMatch(v,w){const k=areaKey(w);return !!k&&areaKey(v.a)===k}
+const AREA_LIST=['Nasr City','Maadi','Zamalek','New Cairo','Heliopolis','Downtown','6th of October','Sheikh Zayed','Mohandessin'];
+function localRecs(q,where,vibes,bud){
+ const words=(q+' '+vibes.join(' ')).toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2),wl=where.trim().toLowerCase();
+ let pool=VEN;const inArea=wl?VEN.filter(v=>areaMatch(v,wl)):[];if(inArea.length)pool=inArea;
+ return pool.map(v=>{let s=40;const hay=(v.n+' '+v.t+' '+v.tags+' '+v.d).toLowerCase();words.forEach(w=>{if(hay.includes(w))s+=8});vibes.forEach(vb=>{if(vibeHit(v,vb))s+=22;else s-=14});
+  if(areaMatch(v,wl))s+=30;if(bud&&v.b===bud)s+=10;
+  return{name:v.n,area:v.a,category:v.t,price:v.b,why:v.d,needsRes:v.res,...(MENUS[v.n]||{}),score:Math.min(98,s)}}).sort((a,b)=>b.score-a.score).slice(0,3)}
+
+/* ---------- state ---------- */
+let sample=null,db=null,userCap=null,canWrite=null,mode='local';
+let shortlist=LS.get('o_sl',[]),chosen=null,bookings=LS.get('o_bk',[]);
+const me={name:LS.get('o_name',''),uid:LS.get('o_uid','')||('u'+Math.random().toString(36).slice(2,10))};LS.set('o_uid',me.uid);
+const G={code:'',name:'',members:[],messages:[],items:[],votes:[]};
+let turns=[],ctl=null,vibesOn=new Set();
+const VIBES=['Study','Arcade','Food','Chill','Outdoors','Games','Quiet','Budget-friendly','Celebration'];
+$('vibes').append(...VIBES.map(v=>h('button',{type:'button',class:'chip','aria-pressed':'false',onclick:e=>{vibesOn.has(v)?vibesOn.delete(v):vibesOn.add(v);e.currentTarget.setAttribute('aria-pressed',vibesOn.has(v))}},v)));
+$('myName').value=me.name;$('bkName').value=me.name;
+
+/* ---------- place details data ---------- */
+const BANDS={'Free':[0,0],'Under 200':[50,200],'200–400':[200,400],'400–600':[400,600],'600+':[600,900]};
+const MENUS={
+'Garden Games Hub':{menu:[['Board game table, per hour',60],['Console, per hour',120],['Fresh lemonade',45],['Nachos',95],['Cheese toastie',70]],goodFor:'Groups of 3 to 6, casual evenings',tips:'Go before 6pm to get a table without waiting.'},
+'Sunset Rooftop Café':{menu:[['Iced latte',90],['Mint lemonade',65],['Club sandwich',180],['Mezze plate',220],['Cheesecake slice',130]],goodFor:'Talking, birthdays, golden hour photos',tips:'Ask for a sunset table when you reserve.'},
+'Nile Walk Picnic Spot':{menu:[['Entry',0],['Bottled water',10],['Corn on the cob',15],['Tea from a vendor',10]],goodFor:'Tight budgets, long chats, walks',tips:'Bring your own snacks and a light layer for the evening.'},
+'Koshary & Cards Corner':{menu:[['Koshary, small',40],['Koshary, large',65],['Tamiya sandwich',20],['Rice pudding',25],['Soft drink',15]],goodFor:'Cheap, filling meals before anything else',tips:'Bring your own deck of cards.'},
+'Retro Arcade Room':{menu:[['20 game tokens',100],['50 game tokens',220],['Popcorn',50],['Soft drink',30],['Snack combo',90]],goodFor:'Friends who like friendly competition',tips:'Buy the larger token pack and share it.'},
+'Greenhouse Study Café':{menu:[['Filter coffee',70],['Matcha latte',110],['Avocado toast',150],['Fruit salad',90],['Wi-Fi',0]],goodFor:'Studying, group projects, quiet work',tips:'Order something every two hours to keep your table.'},
+'Street Food Crawl':{menu:[['Hawawshi',60],['Falafel sandwich',20],['Ful sandwich',15],['Fresh juice',40],['Basbousa',25]],goodFor:'Curious eaters on a small budget',tips:'Agree on a budget per person before the first stop.'},
+'Art Walk Night':{menu:[['Gallery entry',0],['Coffee nearby',50],['Postcard print',40],['Tea',25]],goodFor:'Creative groups and first hangouts',tips:'Check which galleries are open on the night you go.'},
+'Bowling & Burgers':{menu:[['Lane, per hour (shared)',400],['Shoe rental',30],['Burger',140],['Fries',50],['Milkshake',90]],goodFor:'Birthdays and groups of 4 to 8',tips:'Reserve a lane for weekend evenings.'},
+'Felucca Evening Ride':{menu:[['Boat, per hour (shared)',250],['Tea on board',20],['Corn on the cob',15]],goodFor:'Calm evenings and small groups',tips:'Agree the price with the boat owner before you start.'},
+'Escape Room Challenge':{menu:[['Standard room, per person',600],['Soft drink',30],['Snack',40]],goodFor:'Teams of 4 to 6 who like puzzles',tips:'Book ahead and arrive 10 minutes early.'},
+'Park Picnic Lawn':{menu:[['Park entry',20],['Picnic mat hire',50],['Ice cream from a kiosk',25],['Soft drink',20]],goodFor:'Free-time afternoons, games, tag',tips:'Go in the late afternoon when the shade is best.'},
+'Nasr City Gaming Lounge':{menu:[['Console, per hour',100],['FIFA tournament entry',60],['Soft drink',25],['Nachos',80]],goodFor:'Groups who like to play',tips:'Check prices and hours on Maps before you go.'},
+'City Stars Food Court Hangout':{menu:[['Burger meal',150],['Shawarma sandwich',70],['Fries',45],['Fresh juice',50]],goodFor:'Casual meals with friends',tips:'Check prices and hours on Maps before you go.'},
+'Al Nasr Park Walk':{menu:[['Entry',0],['Bottled water',10],['Corn on the cob',15]],goodFor:'Free, relaxed time outside',tips:'Check prices and hours on Maps before you go.'},
+'Nasr City Study Corner':{menu:[['Filter coffee',45],['Tea',20],['Toast',55],['Wi-Fi',0]],goodFor:'Talking or studying in calm',tips:'Check prices and hours on Maps before you go.'},
+'Maadi Garden Café':{menu:[['Iced coffee',75],['Lemon mint',55],['Pasta',160],['Brownie',90]],goodFor:'Talking or studying in calm',tips:'Check prices and hours on Maps before you go.'},
+'Corniche Bike Ride':{menu:[['Bike, per hour',60],['Water',10],['Juice stand',35]],goodFor:'Free, relaxed time outside',tips:'Check prices and hours on Maps before you go.'},
+'New Cairo Karting Track':{menu:[['Race, 10 minutes',450],['Helmet rental',0],['Soft drink',30],['Snack',60]],goodFor:'Groups who like to play',tips:'Check prices and hours on Maps before you go.'},
+'Heliopolis Dessert Night':{menu:[['Waffle',70],['Basbousa',30],['Ice cream scoop',35],['Hot chocolate',45]],goodFor:'Casual meals with friends',tips:'Check prices and hours on Maps before you go.'},
+'October Board Games Café':{menu:[['Table, per person',60],['Iced tea',40],['Pizza slice',70],['Nachos',90]],goodFor:'Groups who like to play',tips:'Check prices and hours on Maps before you go.'},
+'October Park Hangout':{menu:[['Entry',0],['Water',10],['Snacks from stalls',30]],goodFor:'Free, relaxed time outside',tips:'Check prices and hours on Maps before you go.'},
+'Zayed Study Space':{menu:[['Filter coffee',65],['Latte',85],['Sandwich',120],['Wi-Fi',0]],goodFor:'Talking or studying in calm',tips:'Check prices and hours on Maps before you go.'},
+'Zayed Burger Night':{menu:[['Burger',160],['Fries',55],['Milkshake',95],['Combo',230]],goodFor:'Casual meals with friends',tips:'Check prices and hours on Maps before you go.'},
+'Mohandessin Koshary Run':{menu:[['Koshary, small',40],['Koshary, large',65],['Rice pudding',25],['Soft drink',15]],goodFor:'Casual meals with friends',tips:'Check prices and hours on Maps before you go.'},
+'Maadi Shawarma Corner':{menu:[['Chicken shawarma',65],['Fries',30],['Fresh juice',40],['Baklava piece',20]],goodFor:'Casual meals with friends',tips:'Check prices and hours on Maps before you go.'},
+'Mohandessin Quiet Café':{menu:[['Coffee',60],['Tea',25],['Croissant',65],['Cake slice',90]],goodFor:'Talking or studying in calm',tips:'Check prices and hours on Maps before you go.'}
+};
+Object.keys(MENUS).forEach(k=>{MENUS[k].menu=MENUS[k].menu.map(([item,price])=>({item,price}))});
+function cleanPlace(p){
+ const menu=Array.isArray(p.menu)?p.menu.slice(0,6).filter(m=>m&&m.item).map(m=>({item:String(m.item).slice(0,50),price:Math.max(0,Math.min(5000,Math.round(Number(m.price)||0)))})):[];
+ return{name:String(p.name).slice(0,80),area:String(p.area||'').slice(0,50),category:String(p.category||'').slice(0,30),price:String(p.price||'').slice(0,20),why:String(p.why||'').slice(0,300),needsRes:!!p.needsRes,score:Math.max(1,Math.min(100,Math.round(Number(p.score)||70))),menu,goodFor:String(p.goodFor||'').slice(0,120),tips:String(p.tips||'').slice(0,160)}}
+const webUrl=p=>'https://www.google.com/search?q='+encodeURIComponent(p.name+' '+(p.area||'')+' Cairo menu prices');
+function openDetails(p){
+ const sheet=$('sheet'),ov=$('ov'),prev=document.activeElement;
+ const n={'5–6':6,'7+':8}[$('size').value]||parseInt($('size').value)||4,b=BANDS[p.price];
+ const key=keyOf(p.name,p.area||''),inSl=()=>shortlist.some(x=>x.key===key);
+ const close=()=>{ov.hidden=true;document.body.style.overflow='';document.removeEventListener('keydown',esc);try{prev&&prev.focus()}catch(e){}};
+ const esc=e=>{if(e.key==='Escape')close()};
+ const add=h('button',{class:'btn sm teal',type:'button',onclick:()=>{toggleSl(p);add.textContent=inSl()?'In shortlist ✓':'Add to shortlist'}},inSl()?'In shortlist ✓':'Add to shortlist');
+ const rows=(p.menu&&p.menu.length)?p.menu.map(m=>h('div',{class:'mrow'},h('span',{},m.item),h('b',{},m.price===0?'Free':m.price+' EGP'))):[h('div',{class:'empty',style:'padding:10px 12px'},'No menu listed yet. Use the buttons below to see the real one.')];
+ sheet.replaceChildren(
+  h('div',{class:'row',style:'justify-content:space-between;align-items:flex-start;flex-wrap:nowrap'},h('div',{style:'min-width:0'},h('h3',{id:'ovT',style:'font-size:22px;overflow-wrap:anywhere'},p.name),h('div',{class:'meta',style:'margin-top:4px'},h('b',{},p.area||'Cairo'),' · ',p.category||'Hangout')),h('button',{class:'btn sm ghost',type:'button','aria-label':'Close details',id:'ovX',onclick:close},'Close')),
+  artEl(p,true),
+  h('div',{class:'dgrid'},
+   h('div',{class:'dbox'},h('small',{},'Price per person'),h('b',{},priceTxt(p.price))),
+   h('div',{class:'dbox'},h('small',{},`Roughly for ${n} people`),h('b',{},b?(b[1]===0?'Free':`${b[0]*n}–${b[1]*n} EGP`):'Check on Maps')),
+   h('div',{class:'dbox'},h('small',{},'Reservation'),h('b',{},p.needsRes?'Recommended':'Usually not needed'))),
+  p.why?h('p',{style:'margin-top:14px'},p.why):null,
+  p.goodFor?h('p',{class:'note'},h('b',{},'Good for: '),p.goodFor):null,
+  p.tips?h('p',{class:'note'},h('b',{},'Tip: '),p.tips):null,
+  h('div',{class:'lab'},'Menu and prices'),h('div',{class:'mlist'},rows),
+  h('p',{class:'note'},'The picture above is an illustration, not a photo of the place. Use See real photos for real ones.'),
+  h('p',{class:'note'},'These items and prices are estimates of what places like this usually charge. Open the real menu before you decide.'),
+  h('div',{class:'acts',style:'margin-top:14px'},
+   h('button',{class:'btn sm',type:'button',onclick:()=>{chosen=p;fillBook(p);toast('Chosen: '+p.name);close()}},'Choose'),add,
+   p.needsRes?h('button',{class:'btn sm lilac',type:'button',onclick:()=>{fillBook(p);close();document.getElementById('book').scrollIntoView()}},'Reserve'):null),
+  h('div',{class:'acts',style:'margin-top:10px'},
+   h('a',{class:'btn sm ghost',href:mapsUrl(p),target:'_blank',rel:'noopener'},'Photos, reviews and hours on Maps'),
+   h('a',{class:'btn sm ghost',href:webUrl(p),target:'_blank',rel:'noopener'},'Search the real menu'),h('a',{class:'btn sm ghost',href:'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(p.name+' '+(p.area||'')+' Cairo'),target:'_blank',rel:'noopener'},'See real photos')));
+ ov.hidden=false;document.body.style.overflow='hidden';document.addEventListener('keydown',esc);
+ ov.onclick=e=>{if(e.target===ov)close()};$('ovX').focus()}
+
+/* ---------- place illustrations ---------- */
+const SCENES={
+arcade:'<rect x="130" y="14" width="60" height="96" rx="8" fill="#1E2142"/><rect x="140" y="24" width="40" height="30" rx="4" fill="#F6B84B"/><circle cx="150" cy="78" r="6" fill="#F26B5E"/><rect x="163" y="74" width="16" height="8" rx="4" fill="#2FB5A5"/><circle cx="70" cy="40" r="14" fill="#FBF7F1" opacity=".85"/><rect x="230" y="60" width="30" height="30" rx="6" fill="#FBF7F1" opacity=".85" transform="rotate(14 245 75)"/><circle cx="262" cy="28" r="6" fill="#FBF7F1" opacity=".7"/>',
+cafe:'<path d="M40 112c0-30 20-50 40-56 0 30-14 50-40 56z" fill="#2FB5A5" opacity=".8"/><path d="M120 54h70v18a35 35 0 0 1-70 0z" fill="#FBF7F1"/><path d="M190 60h12a12 12 0 0 1 0 24h-14" stroke="#FBF7F1" stroke-width="7" fill="none"/><path d="M140 44c-8-8 8-14 0-24M162 44c-8-8 8-14 0-24" stroke="#FBF7F1" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="262" cy="34" r="10" fill="#FBF7F1" opacity=".6"/>',
+food:'<path d="M100 62h120a60 50 0 0 1-120 0z" fill="#FBF7F1"/><circle cx="135" cy="58" r="12" fill="#F26B5E"/><circle cx="165" cy="54" r="13" fill="#F6B84B"/><circle cx="195" cy="58" r="11" fill="#2FB5A5"/><path d="M140 40c-8-8 8-14 0-24M168 38c-8-8 8-14 0-24" stroke="#FBF7F1" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>',
+outdoors:'<circle cx="240" cy="38" r="22" fill="#F6B84B"/><path d="M0 120V80q50-40 110-5t120-10q50-25 90 5v50z" fill="#2FB5A5" opacity=".9"/><rect x="78" y="56" width="6" height="30" fill="#1E2142"/><circle cx="81" cy="48" r="18" fill="#1E2142" opacity=".75"/><path d="M0 104q20-8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0v16H0z" fill="#FBF7F1" opacity=".35"/>',
+art:'<rect x="80" y="20" width="70" height="86" rx="4" fill="#FBF7F1"/><circle cx="115" cy="52" r="16" fill="#F26B5E"/><rect x="94" y="76" width="42" height="8" fill="#7466E0"/><g transform="rotate(5 202 62)"><rect x="170" y="30" width="64" height="64" rx="4" fill="#FBF7F1"/><path d="M180 84l22-30 24 30z" fill="#2FB5A5"/></g>',
+pin:'<path d="M160 108S120 70 120 48a40 40 0 0 1 80 0c0 22-40 60-40 60z" fill="#F26B5E"/><circle cx="160" cy="48" r="14" fill="#1E2142"/>'};
+const BGS=[['#7466E0','#F26B5E'],['#2FB5A5','#7466E0'],['#F26B5E','#E9A52F'],['#4C7BE0','#2FB5A5'],['#D0679B','#7466E0']];
+function artEl(p,tall){
+ const t=((p.name||'')+' '+(p.category||'')).toLowerCase();
+ const k=/game|arcade|bowl|escape/.test(t)?'arcade':/\bart\b|culture|gallery/.test(t)?'art':/food|eat|burger|street|koshary/.test(t)?'food':/chill|caf|study|coffee|rooftop/.test(t)?'cafe':/outdoor|park|picnic|nile|felucca|walk|nature/.test(t)?'outdoors':'pin';
+ const bg=BGS[[...String(p.name)].reduce((a,c)=>a+c.charCodeAt(0),0)%BGS.length];
+ const d=document.createElement('div');d.className='art'+(tall?' tall':'');d.setAttribute('role','img');d.setAttribute('aria-label','Illustration for '+(p.category||'this place'));
+ d.innerHTML='<svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="120" fill="'+bg[0]+'"/><circle cx="290" cy="10" r="70" fill="'+bg[1]+'" opacity=".45"/><circle cx="20" cy="120" r="60" fill="'+bg[1]+'" opacity=".3"/>'+SCENES[k]+'</svg>';
+ return d}
+
+/* ---------- assistant ---------- */
+const RULES=`You are OUTSIDE's place finder for students and young people. The user tells you what they want to do, where, and the vibe. Recommend exactly 3 real, well-known places or venue types in the area they name (default Cairo, Egypt) that you are reasonably confident exist. If you are not sure about a specific venue, say so in "why" and suggest they check Google Maps. Never invent phone numbers, opening hours or exact prices.
+Reply with ONLY JSON in this shape: {"intro":"one friendly sentence","places":[{"name":"","area":"","category":"","price":"one of Free, Under 200, 200–400, 400–600, 600+ (EGP per person)","why":"one or two short sentences tied to what they asked","needsRes":true,"score":0-100,"menu":[{"item":"typical menu item or activity","price":number in EGP, approximate}],"goodFor":"who or what it suits","tips":"one practical tip"}]}
+Include 4 to 6 menu items per place with approximate EGP prices, based on what places like this usually charge. Never claim they are exact.
+Sort places best match first. The first place is the top pick. If the user refines, adjust the three picks.`;
+function compose(){const w=$('what').value.trim(),wh=$('where').value.trim(),v=[...vibesOn];
+ return{text:`What: ${w||'somewhere fun to hang out'}\nWhere: ${wh||'Cairo'}\nVibe: ${v.join(', ')||'any'}\nBudget per person (EGP): ${$('bud').value||'any'}\nGroup size: ${$('size').value}`,w,wh,v}}
+function setBusy(b){$('goBtn').disabled=b;$('refBtn').disabled=b;$('stopBtn').hidden=!b}
+function addBubble(cls,...kids){$('logEmpty')?.remove();const b=h('div',{class:'bub '+cls},...kids);$('log').append(b);b.scrollIntoView({block:'nearest',behavior:'smooth'});return b}
+function placeCard(p,rank){
+ const top=rank===0,key=keyOf(p.name,p.area||''),inSl=()=>shortlist.some(x=>x.key===key);
+ const card=h('div',{class:'pcard'+(top?' top':''),'data-key':key});
+ const add=h('button',{class:'btn sm teal',type:'button',onclick:()=>{toggleSl(p);add.textContent=inSl()?'In shortlist ✓':'Add to shortlist'}},inSl()?'In shortlist ✓':'Add to shortlist');
+ card.append(artEl(p),h('span',{class:'badge'},top?`Top pick · ${p.score||90}% match`:`Option ${rank+1} · ${p.score||70}% match`),
+  h('h3',{},p.name),h('div',{class:'meta'},h('b',{},p.area||'Cairo'),' · ',p.category||'Hangout',' · ',priceTxt(p.price),p.needsRes?' · Reservation recommended':''),
+  h('div',{class:'score'},h('i',{style:`width:${Math.max(5,Math.min(100,p.score||70))}%`})),h('p',{class:'why'},p.why||''),
+  h('div',{class:'acts'},h('button',{class:'btn sm lilac',type:'button',onclick:()=>openDetails(p)},'Details'),h('button',{class:'btn sm',type:'button',onclick:()=>{chosen=p;document.querySelectorAll('.pcard').forEach(c=>c.classList.toggle('sel',c.dataset.key===key));fillBook(p);toast('Chosen: '+p.name)}},'Choose'),add,p.needsRes?h('button',{class:'btn sm teal',type:'button',onclick:()=>{fillBook(p);document.getElementById('book').scrollIntoView();toast('Set a time to reserve '+p.name)}},'Reserve'):null,
+   h('a',{class:'btn sm ghost',href:mapsUrl(p),target:'_blank',rel:'noopener'},'Maps')));
+ return card}
+function showRecs(d,note){
+ const ps=(d.places||[]).slice(0,3);const b=addBubble('',h('div',{},d.intro||'Here are your top three.'));
+ if(note)b.append(h('div',{class:'note'},note));
+ b.append(h('div',{class:'cards'},ps.map((p,i)=>placeCard(p,i))));
+ if(ps[0]){chosen=ps[0];fillBook(ps[0]);b.querySelector('.pcard').classList.add('sel')}
+ $('refineForm').hidden=false}
+async function run(userText,show){
+ $('log').replaceChildren();chosen=null;
+ if(show)addBubble('me',show);
+ turns.push({role:'user',content:userText});
+ const wait=addBubble('',h('span',{class:'dots'},'Finding the best matches'));setBusy(true);
+ const c=compose();
+ if(!sample){wait.remove();showRecs({intro:'Here are three sample picks from the OUTSIDE list.',places:localRecs(c.w+' '+userText,c.wh,c.v,$('bud').value)},'The AI assistant is not available here, so these come from a small sample list.');setBusy(false);return}
+ ctl=new AbortController();
+ try{
+  const d=await sample.json([{role:'user',content:RULES},...turns.slice(-8)],{cache:false,signal:ctl.signal});
+  if(!d||!Array.isArray(d.places)||!d.places.length)throw{code:'invalid_json'};
+  d.places=d.places.filter(p=>p&&typeof p.name==='string').map(cleanPlace);
+  d.intro=String(d.intro||'').slice(0,240);
+  turns.push({role:'assistant',content:JSON.stringify(d)});wait.remove();showRecs(d,'AI suggestions can be wrong or out of date. Check each place on Maps.')
+ }catch(e){
+  turns.pop();wait.remove();
+  if(e&&e.code==='cancelled'){}
+  else if(e&&(e.code==='rate_limited')){addBubble('','Too many requests right now. Wait a moment and try again.')}
+  else{showRecs({intro:'The assistant could not answer, so here are three sample picks.',places:localRecs(c.w+' '+userText,c.wh,c.v,$('bud').value)},'These come from a small sample list.')}
+ }finally{setBusy(false);ctl=null}}
+$('askForm').addEventListener('submit',e=>{e.preventDefault();const c=compose();turns=[];if(c.v.length||c.wh)LS.set('o_last',{v:c.v,wh:c.wh});run(c.text,[c.w||'Somewhere fun',c.wh?` in ${c.wh}`:'',c.v.length?` · ${c.v.join(', ')}`:''].join(''))});
+$('refineForm').addEventListener('submit',e=>{e.preventDefault();const t=$('refine').value.trim();if(!t)return;$('refine').value='';const c=compose();run(`Refine my request: ${t}\nKeep the area as: ${c.wh||'Cairo'}`,'Refined: '+t)});
+$('stopBtn').addEventListener('click',()=>ctl&&ctl.abort());
+
+/* ---------- for you (automatic picks) ---------- */
+let taste=LS.get('o_taste',null)||{v:[],wh:''},shuf=0,fyBusy=false;
+{const last=LS.get('o_last',null);if(!taste.v.length&&last){taste={v:last.v||[],wh:taste.wh||last.wh||''}}}
+function seedRand(s){let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
+function fyLocal(){
+ const now=new Date(),hr=now.getHours(),day=now.getDay(),wk=day===5||day===6,eve=hr>=17;
+ const rnd=seedRand(now.toDateString()+'|'+shuf+'|'+taste.v.join());
+ const hist=[...shortlist.map(p=>p.name),...bookings.map(b=>b.place)].map(n=>VEN.find(v=>v.n===n)).filter(Boolean).map(v=>v.t);
+ const wl=(taste.wh||'').trim().toLowerCase();
+ let scored=(wl&&VEN.some(v=>areaMatch(v,wl))?VEN.filter(v=>areaMatch(v,wl)):VEN).map(v=>{let s=45+rnd()*6;const hay=(v.n+' '+v.t+' '+v.tags+' '+v.d).toLowerCase(),why=[];
+  let hits=0;taste.v.forEach(t=>{if(vibeHit(v,t)){hits++;s+=40;why.push(t==='Budget-friendly'?'easy on the budget':'fits your '+t.toLowerCase()+' vibe')}else s-=25});v._h=hits;
+  if(areaMatch(v,wl)){s+=16;why.push('in '+v.a)}
+  if(hist.includes(v.t)){s+=6;why.push('like places you saved')}
+  if(eve&&(wk?['Games','Food','Chill']:['Food','Chill']).includes(v.t)){s+=8;why.push(wk?'good for a weekend night':'good for tonight')}
+  if(!eve&&['Chill','Outdoors'].includes(v.t)){s+=6;why.push('good for this time of day')}
+  return{name:v.n,area:v.a,category:v.t,price:v.b,needsRes:v.res,...(MENUS[v.n]||{}),score:Math.max(40,Math.min(97,Math.round(s))),why:(why.length?why.slice(0,2).join(', ').replace(/^./,c=>c.toUpperCase())+'. ':'')+v.d}}).sort((a,b)=>b.score-a.score);
+ if(taste.v.length){const m=scored.filter(p=>VEN.find(v=>v.n===p.name)._h>0);if(m.length)scored=m}
+ return scored.slice(0,4)}
+function renderFy(list,tag,note){
+ const hr=new Date().getHours();$('fyTitle').textContent=(hr<12?'Picked for you this morning':hr<17?'Picked for you this afternoon':'Picked for you tonight');
+ $('fyCards').replaceChildren(...list.map((p,i)=>placeCard(p,i)));$('fyTag').textContent=tag;$('fyTag').className='tag'+(tag.startsWith('AI')?' live':'');$('fyNote').textContent=note||''}
+function fyShow(){const wq=(taste.wh||'').trim();const none=wq&&!VEN.some(v=>areaMatch(v,wq));renderFy(fyLocal(),'Based on a sample list',(none?'We have no sample places in "'+wq+'" yet, so these are from other areas. ':'')+'Picks come from your vibes, past saves and bookings, and the time of day. Check each place on Maps before you go.')}
+function fyVibes(){$('fyVibes').replaceChildren(...VIBES.map(v=>h('button',{type:'button',class:'chip','aria-pressed':String(taste.v.includes(v)),onclick:()=>{taste.v=taste.v.includes(v)?taste.v.filter(x=>x!==v):[...taste.v,v];LS.set('o_taste',taste);fyVibes();fyShow()}},v)));}
+$('fyWhere').value=taste.wh||'';$('fyWhere').addEventListener('change',()=>{taste.wh=$('fyWhere').value.trim();LS.set('o_taste',taste);fyShow()});
+$('fyShuffle').addEventListener('click',()=>{shuf++;fyShow()});
+$('fyAI').addEventListener('click',async()=>{
+ if(!sample){toast('AI picks are not available here');return}if(fyBusy)return;fyBusy=true;$('fyAI').disabled=true;$('fyNote').textContent='Finding fresh picks…';
+ const hr=new Date().getHours(),day=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date().getDay()];
+ const past=[...shortlist.map(p=>p.name),...bookings.map(b=>b.place)].slice(0,6).join(', ')||'none yet';
+ const P=`You are OUTSIDE's place finder for students in Cairo. Without being asked, suggest 4 real, well-known places or venue types the person would likely enjoy now. Usual vibes: ${taste.v.join(', ')||'not set, mix it up'}. Usual area: ${taste.wh||'Cairo'}. Time: ${day}, ${hr}:00. Places they saved or booked before: ${past}. Be reasonably sure places exist; if unsure say so in why and suggest checking Google Maps. Never invent hours, phone numbers or exact prices. Reply with ONLY JSON: {"places":[{"name":"","area":"","category":"","price":"one of Free, Under 200, 200–400, 400–600, 600+","why":"one short sentence tied to their taste","needsRes":true,"score":0-100,"menu":[{"item":"","price":approximate EGP number}],"goodFor":"","tips":""}]} Include 4 to 6 typical menu items with approximate prices. Best match first.`;
+ try{const d=await sample.json(P,{cache:false});if(!d||!Array.isArray(d.places)||!d.places.length)throw{};
+  const ps=d.places.filter(p=>p&&typeof p.name==='string').slice(0,4).map(cleanPlace);
+  renderFy(ps,'AI picks','AI suggestions can be wrong or out of date. Check each place on Maps.')}
+ catch(e){$('fyNote').textContent=e&&e.code==='rate_limited'?'Too many requests. Try again in a moment.':'Could not get AI picks, so the sample picks stay.'}
+ finally{fyBusy=false;$('fyAI').disabled=false}});
+
+/* ---------- shortlist ---------- */
+function toggleSl(p){const key=keyOf(p.name,p.area||'');if(shortlist.some(x=>x.key===key))shortlist=shortlist.filter(x=>x.key!==key);else if(shortlist.length>=6){toast('Keep it to six places');return}else shortlist.push({key,name:p.name,area:p.area||'',category:p.category||'',price:p.price||'',why:p.why||'',needsRes:!!p.needsRes,menu:p.menu||[],goodFor:p.goodFor||'',tips:p.tips||''});LS.set('o_sl',shortlist);renderSl();fillBookOptions()}
+function renderSl(){
+ $('slCount').textContent=shortlist.length+(shortlist.length===1?' place':' places');
+ $('slList').replaceChildren(...(shortlist.length?shortlist.map(p=>h('div',{class:'item'},h('div',{},h('b',{},p.name),h('small',{},[p.area,p.category,priceTxt(p.price)].filter(Boolean).join(' · '))),h('div',{class:'row',style:'flex:none'},h('button',{class:'btn sm ghost',type:'button',onclick:()=>openDetails(p)},'Details'),h('a',{class:'btn sm ghost',href:mapsUrl(p),target:'_blank',rel:'noopener'},'Maps'),h('button',{class:'btn sm ghost',type:'button','aria-label':'Remove '+p.name,onclick:()=>toggleSl(p)},'✕')))):[h('div',{class:'empty'},'Nothing here yet. Add places from your results.')]));
+ $('shareSl').disabled=!shortlist.length;$('copySl').disabled=!shortlist.length}
+$('copySl').addEventListener('click',()=>copy('OUTSIDE shortlist:\n'+shortlist.map((p,i)=>`${i+1}. ${p.name} (${p.area}, ${priceTxt(p.price)})`).join('\n'),'Shortlist copied'));
+
+/* ---------- group stores ---------- */
+const mkCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=A[Math.floor(Math.random()*A.length)];return s};
+let unsubs=[];
+const dbErr=e=>toast(e&&e.code==='invalid_argument'?'You need Contributor access to this page to use the group.':'Could not reach the group. Try again.');
+const store={
+ async enter(code,name){
+  G.code=code;G.name=name;G.members=[];G.messages=[];G.items=[];G.votes=[];
+  if(mode==='db'){
+   const c=p=>db.collection('groups/'+code+'/'+p),on=(q,f)=>unsubs.push(q.onSnapshot(s=>{G[f]=s.docs.map(d=>({id:d.id,...d.data()}));renderGroup()},()=>{}));
+   on(c('members'),'members');on(c('messages').orderBy('ts').limit(300),'messages');on(c('items'),'items');on(c('votes'),'votes');
+   await c('members').doc(me.uid).set({name:me.name,ts:Date.now()});
+  }else{
+   const dn=['Salma','Omar','Nour','Youssef'].filter(x=>x.toLowerCase()!==String(me.name).toLowerCase()).slice(0,3);G.members=[{id:me.uid,name:me.name},{id:'d1',name:dn[0]},{id:'d2',name:dn[1]},{id:'d3',name:dn[2]}];
+   G.messages=[{id:'m0',kind:'sys',text:'Demo group: '+dn[0]+', '+dn[1]+' and '+dn[2]+' are simulated friends.',ts:Date.now()}];
+  }
+  LS.set('o_group',{code,name});renderGroup();
+ },
+ async create(name){const code=mkCode();if(mode==='db')await db.doc('groups/'+code).set({name,by:me.uid,ts:Date.now()});await store.enter(code,name);await store.send({kind:'sys',text:me.name+' created the group'})},
+ async join(code){if(mode==='db'){const g=await db.doc('groups/'+code).get();if(!g.exists)throw{code:'nogroup'};await store.enter(code,g.data().name);await store.send({kind:'sys',text:me.name+' joined'})}else{await store.enter(code,'Demo group')}},
+ leave(){unsubs.forEach(u=>u());unsubs=[];G.code='';LS.set('o_group',null);renderGroup()},
+ async send(m){const doc={uid:me.uid,name:me.name,ts:Date.now(),...m};
+  if(mode==='db'){await db.collection('groups/'+G.code+'/messages').add(doc)}else{G.messages.push({id:'m'+Math.random(),...doc});renderGroup();if(!m.kind)demoReply()}},
+ async share(){
+  if(mode==='db'){for(const p of shortlist)await db.doc('groups/'+G.code+'/items/'+p.key).set({...p,by:me.name})}
+  else{shortlist.forEach(p=>{if(!G.items.some(i=>i.id===p.key))G.items.push({id:p.key,...p,by:me.name})});demoVotes()}
+  await store.send({kind:'share',text:`${me.name} shared ${shortlist.length} place${shortlist.length>1?'s':''} to vote on: ${shortlist.map(p=>p.name).join(', ')}`});renderGroup()},
+ async vote(key){const p=G.items.find(i=>i.id===key);if(mode==='db'){await db.doc('groups/'+G.code+'/votes/'+me.uid).set({key,name:me.name})}else{G.votes=G.votes.filter(v=>v.id!==me.uid);G.votes.push({id:me.uid,key,name:me.name});renderGroup()}
+  if(p)toast('You voted for '+p.name)}
+};
+const REPL=['sounds good to me','what is the budget?','can we go after 7?','I like the first one','is it far from Maadi?','let us vote!'];
+function demoReply(){const f=G.members.filter(m=>m.id[0]==='d'),m=f[Math.floor(Math.random()*f.length)];setTimeout(()=>{if(!G.code)return;G.messages.push({id:'r'+Math.random(),uid:m.id,name:m.name,text:REPL[Math.floor(Math.random()*REPL.length)],ts:Date.now()});renderGroup()},1200+Math.random()*1200)}
+function demoVotes(){['d1','d2','d3'].forEach((id,i)=>setTimeout(()=>{if(!G.code||!G.items.length)return;const it=G.items[Math.floor(Math.random()*G.items.length)],m=G.members.find(x=>x.id===id);G.votes=G.votes.filter(v=>v.id!==id);G.votes.push({id,key:it.id,name:m.name});renderGroup()},1400*(i+1)))}
+
+function avatar(name,uid){return h('div',{class:'av',style:'background:'+colorFor(uid||name),title:name},(name||'?')[0].toUpperCase())}
+function renderGroup(){
+ const inG=!!G.code;$('gOut').hidden=inG;$('gIn').hidden=!inG;$('voteBox').hidden=!(inG&&G.items.length);
+ if(!inG)return;
+ $('gName').textContent=G.name;$('gCode').textContent=G.code;$('codeNote').textContent=mode==='db'?'Friends type this code under Join with a code.':'Demo mode: this code only works on this device, and the friends here are simulated.';$('gMode').textContent=mode==='db'?'Live':'Demo';$('gMode').className='tag'+(mode==='db'?' live':'');
+ $('people').replaceChildren(...G.members.map(m=>h('span',{class:'row',style:'gap:6px;font-size:13px'},avatar(m.name,m.id),m.id===me.uid?m.name+' (you)':m.name)));
+ const chat=$('chat'),stick=chat.scrollTop+chat.clientHeight>=chat.scrollHeight-40;
+ chat.replaceChildren(...(G.messages.length?G.messages:[]).map(m=>m.kind==='sys'||m.kind==='share'||m.kind==='booking'?h('div',{class:'sysmsg'},m.text):h('div',{class:'msg'+(m.uid===me.uid?' mine':'')},avatar(m.name,m.uid),h('div',{class:'mb'},h('small',{},m.name),m.text))));
+ if(stick)chat.scrollTop=chat.scrollHeight;
+ const cnt={};G.votes.forEach(v=>cnt[v.key]=(cnt[v.key]||0)+1);const mx=Math.max(0,...Object.values(cnt)),tot=Math.max(1,G.members.length),mine=(G.votes.find(v=>v.id===me.uid)||{}).key;
+ $('voteList').replaceChildren(...G.items.map(i=>{const c=cnt[i.id]||0,w=G.votes.filter(v=>v.key===i.id).map(v=>v.name).join(', ');
+  return h('div',{class:'vote'+(mx>0&&c===mx?' win':'')},h('h4',{},i.name),h('button',{class:'btn sm'+(mine===i.id?' teal':''),type:'button',onclick:()=>store.vote(i.id).catch(dbErr)},mine===i.id?'Your vote ✓':'Vote'),h('div',{class:'bar'},h('i',{style:`width:${Math.min(100,c/tot*100)}%`})),h('div',{class:'who'},`${c} of ${tot} votes`+(w?' · '+w:'')))}));
+ $('bookWin').disabled=mx===0;$('bookWin').dataset.key=(G.items.find(i=>cnt[i.id]===mx&&mx>0)||{}).id||''}
+function needName(){me.name=$('myName').value.trim().slice(0,14);if(!me.name){toast('Type your name first');$('myName').focus();return false}LS.set('o_name',me.name);if(!$('bkName').value)$('bkName').value=me.name;return true}
+$('mkGroup').addEventListener('click',async()=>{if(!needName())return;const n=me.name+"'s group";try{await store.create(n);toast('Group created. Your code is shown below.')}catch(e){dbErr(e)}});
+$('joinBtn').addEventListener('click',async()=>{if(!needName())return;const c=$('joinCode').value.trim().toUpperCase();if(c.length<4){toast('Type the 6-letter code');return}try{await store.join(c);toast('Joined')}catch(e){e&&e.code==='nogroup'?toast('No group with that code'):dbErr(e)}});
+$('leave').addEventListener('click',()=>store.leave());
+$('copyCode').addEventListener('click',()=>copy(G.code,'Code '+G.code+' copied'));
+$('invite').addEventListener('click',()=>copy(`Join my OUTSIDE group to plan our outing. Code: ${G.code}\nOpen: ${location.href.split('#')[0]}#group`,'Invite copied. Send it to your friends.'));
+$('msgForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('msgIn').value.trim();if(!t)return;$('msgIn').value='';try{await store.send({text:t})}catch(x){dbErr(x)}});
+$('shareSl').addEventListener('click',async()=>{if(!G.code){toast('Create or join a group first');$('myName').focus();document.getElementById('group').scrollIntoView();return}try{await store.share();toast('Shared to the group')}catch(e){dbErr(e)}});
+$('bookWin').addEventListener('click',()=>{const i=G.items.find(x=>x.id===$('bookWin').dataset.key);if(i){fillBook(i);document.getElementById('book').scrollIntoView()}});
+
+/* ---------- booking ---------- */
+function bookOptions(){const m=new Map();if(chosen){const k=keyOf(chosen.name,chosen.area||'');m.set(k,chosen)}shortlist.forEach(p=>m.set(p.key,p));G.items.forEach(p=>m.set(p.id,p));return m}
+function fillBookOptions(sel){const m=bookOptions(),cur=sel||$('bkPlace').value;$('bkPlace').replaceChildren(...(m.size?[...m].map(([k,p])=>h('option',{value:k},`${p.name} · ${p.area||'Cairo'}`)):[h('option',{value:''},'Choose a place first')]));if(cur&&m.has(cur))$('bkPlace').value=cur;bkNote()}
+function fillBook(p){fillBookOptions(keyOf(p.name,p.area||''))}
+function bkNote(){const p=bookOptions().get($('bkPlace').value);$('bkNeed').textContent=p?(p.needsRes?'This place usually needs a reservation. Send a request and confirm with the venue.':'No reservation is usually needed here. You can still send a request to share the plan.'):''}
+$('bkPlace').addEventListener('change',bkNote);
+const t0=new Date();$('bkDate').min=t0.toISOString().slice(0,10);$('bkDate').value=new Date(t0.getTime()+86400000*2).toISOString().slice(0,10);
+$('bkForm').addEventListener('submit',async e=>{e.preventDefault();const p=bookOptions().get($('bkPlace').value);if(!p){toast('Choose a place first');return}
+ const b={ref:'OUT-'+Math.random().toString(36).slice(2,6).toUpperCase(),place:p.name,area:p.area||'',date:$('bkDate').value,time:$('bkTime').value,party:+$('bkParty').value,name:$('bkName').value.trim(),notes:$('bkNotes').value.trim(),needsRes:!!p.needsRes};
+ if(!b.name||!b.date||!b.time||!(b.party>0)){toast('Fill in date, time, people and name');return}
+ bookings.unshift(b);LS.set('o_bk',bookings.slice(0,10));renderBk();toast('Request saved: '+b.ref);
+ if(G.code){try{await store.send({kind:'booking',text:`${b.name} requested ${b.place} for ${b.party} on ${b.date} at ${b.time} (${b.ref})`})}catch(x){}}});
+function renderBk(){$('bkList').replaceChildren(...(bookings.length?bookings.slice(0,10).map(b=>h('div',{class:'item'},h('div',{},h('b',{},b.place),h('small',{},`${b.date} · ${b.time} · ${b.party} people · ${b.name}`),h('small',{},`Ref ${b.ref} · Request saved, not yet confirmed by the venue`)),h('a',{class:'btn sm ghost',style:'flex:none',href:mapsUrl({name:b.place,area:b.area}),target:'_blank',rel:'noopener'},'Confirm on Maps'))):[h('div',{class:'empty'},'No requests yet.')]))}
+
+/* ---------- init ---------- */
+renderSl();renderBk();fillBookOptions();renderGroup();fyVibes();fyShow();document.getElementById('fyAI').hidden=true;
+(async()=>{
+ const c=window.claude;
+ try{userCap=await c?.use('user');const id=await userCap?.id?.();if(id)me.uid=String(id).replace(/[^A-Za-z0-9_-]/g,'').slice(0,60)||me.uid;canWrite=await userCap?.can?.('data.write')}catch(e){}
+ try{db=await c?.use('db')}catch(e){}
+ mode=db&&canWrite!==false?'db':'local';
+ try{sample=await c?.use('sample')}catch(e){}
+ $('aiTag').textContent=sample?'Powered by Claude':'Sample picks';$('aiTag').className='tag'+(sample?' live':'');
+ const g=LS.get('o_group',null);if(g&&g.code&&me.name){try{if(mode==='db')await store.join(g.code);else await store.enter(g.code,g.name)}catch(e){LS.set('o_group',null)}}
+ if(mode==='local')$('gNote').textContent='Demo mode: friends are simulated. Live chat between devices needs a server, so this copy uses simulated friends.';
+ else $('gNote').textContent='Friends need Contributor access to this page to chat. Send them the code after you create the group.';
+})();
+</script>
+
+</body></html>
